@@ -1,0 +1,244 @@
+# braker3
+
+`braker3` packages the legacy BRAKER3 `braker.pl` runtime for TAFFISH.
+
+Package identity:
+
+- name: `braker3`
+- command: `taf-braker3`
+- kind: `tool`
+- version: `3.0.8-r1`
+- TAFFISH app license: Apache-2.0
+- upstream: <https://github.com/Gaius-Augustus/BRAKER>
+
+## What This App Packages
+
+This app wraps BRAKER3, the monolithic Perl `braker.pl` pipeline for automated
+eukaryotic gene prediction using GeneMark-ETP, AUGUSTUS, ProtHint, TSEBRA, and
+supporting tools.
+
+Upstream now marks the original BRAKER repository as deprecated and recommends
+BRAKER4 for new Snakemake/Singularity workflows. This TAFFISH app intentionally
+packages the legacy `braker.pl` line for reproducible BRAKER3-style runs, not
+the BRAKER4 workflow.
+
+The container is rebuilt from the official fixed Docker image:
+
+```text
+docker://teambraker/braker3:v3.0.8@sha256:9cc53f0990f87c026c17a09893a3e8fb076f67504ac659ee8c5708318f451660
+```
+
+The TAFFISH image applies conservative runtime slimming: source-control
+directories, user caches, temporary files, the conda package cache, and Python
+bytecode are removed. Runtime tools, upstream documentation, examples, AUGUSTUS
+configuration, and the bundled helper command surface are retained.
+
+## Scope
+
+This app supports:
+
+- BRAKER3 `braker.pl` ET, EP, and ETP style command lines.
+- Access to packaged helper commands in the same runtime, including
+  `augustus`, `gmetp.pl`, `prothint.py`, `tsebra.py`, `samtools`, `bamtools`,
+  `diamond`, `hisat2`, `stringtie`, `gffread`, `cdbfasta`, and `cdbyank`.
+- Normal BRAKER input paths for genomes, BAM files, protein FASTA databases,
+  working directories, and AUGUSTUS species/training names.
+
+This app does not:
+
+- Package or emulate BRAKER4's Snakemake/Apptainer workflow.
+- Bundle production protein databases, OrthoDB partitions, RNA-seq datasets,
+  BUSCO/compleasm lineages, masked genomes, or project-specific references.
+- Claim native `linux/arm64` support.
+- Replace full scientific validation of a genome annotation run.
+
+## Container Contents
+
+- `braker.pl`: default upstream BRAKER3 command.
+- `augustus`, `etraining`: AUGUSTUS prediction and training tools.
+- `gmetp.pl`: GeneMark-ETP command used in ETP modes.
+- `prothint.py`: protein evidence generation helper.
+- `tsebra.py`: transcript selector for BRAKER output merging.
+- `samtools`, `bamtools`: alignment utilities used by RNA-seq evidence paths.
+- `diamond`: protein search dependency used by protein evidence paths.
+- `hisat2`, `stringtie`, `gffread`: RNA-seq/annotation helper commands.
+- `cdbfasta`, `cdbyank`: FASTA indexing helpers used by BRAKER components.
+
+## Usage
+
+Access upstream help:
+
+```sh
+taf-braker3 -- --help
+taf-braker3 -- --version
+```
+
+Run BRAKER3 with RNA-seq BAM evidence:
+
+```sh
+taf-braker3 -- \
+  --genome=genome.softmasked.fa \
+  --bam=rnaseq.bam \
+  --species=my_species \
+  --workingdir=braker-et \
+  --threads=16
+```
+
+Run BRAKER3 with protein evidence:
+
+```sh
+taf-braker3 -- \
+  --genome=genome.softmasked.fa \
+  --prot_seq=orthodb.fa \
+  --species=my_species \
+  --workingdir=braker-ep \
+  --threads=16
+```
+
+Run BRAKER3 with RNA-seq and protein evidence:
+
+```sh
+taf-braker3 -- \
+  --genome=genome.softmasked.fa \
+  --bam=rnaseq.bam \
+  --prot_seq=orthodb.fa \
+  --species=my_species \
+  --workingdir=braker-etp \
+  --threads=16
+```
+
+Run an explicit packaged command:
+
+```sh
+taf-braker3 braker.pl --version
+taf-braker3 augustus --version
+taf-braker3 prothint.py --version
+taf-braker3 tsebra.py --help
+```
+
+## Command Mode
+
+TAFFISH tool apps normally support automatic command mode. For non-option
+leading commands, `taf-braker3 <COMMAND> ...` runs that executable inside the
+same container.
+
+Use `taf-braker3 -- --help` or `taf-braker3 -- --version` when passing
+option-leading arguments to the default `braker.pl` command.
+
+## Inputs
+
+| Input | Meaning | Notes |
+| --- | --- | --- |
+| `--genome` | Genome FASTA | A high-quality soft-masked assembly is strongly recommended. |
+| `--bam` | RNA-seq alignment BAM | Used by ET/ETP modes; should be coordinate-sorted where appropriate. |
+| `--prot_seq` | Protein FASTA database | Used by EP/ETP modes; OrthoDB clade partitions are common. |
+| `--species` | AUGUSTUS species/training name | Use a run-specific name to avoid collisions. |
+| `--workingdir` | BRAKER run directory | Contains intermediate files, logs, predictions, and citation notes. |
+
+## Output Notes
+
+BRAKER writes its main predictions and intermediates under the selected
+working directory. Important outputs commonly include:
+
+- `braker.gtf`: final gene prediction set.
+- `braker.gff3`: GFF3 representation when produced/requested by the run.
+- `hintsfile.gff`: extrinsic evidence hints.
+- `what-to-cite.txt`: run-specific citation guidance.
+- logs and intermediate GeneMark/AUGUSTUS/TSEBRA files used to audit the run.
+
+Exact output shape depends on ET, EP, ETP, BUSCO/compleasm, UTR, hub, and other
+BRAKER options.
+
+## Resources, Databases, and Platform
+
+The official BRAKER3 runtime is large, because it includes the legacy BRAKER
+stack and its helper tools. This TAFFISH image is slimmed from the fixed
+official runtime by removing non-runtime caches and source-control directories,
+but it still keeps the packaged BRAKER command surface, helper tools,
+documentation, examples, and runtime configuration. The upstream Docker Hub tag
+used by this app is amd64-only, so this TAFFISH package publishes `linux/amd64`
+only.
+
+Docker and Podman runs embed `--platform linux/amd64` in `src/main.taf`. On
+arm64 hosts this uses amd64 emulation. It is not native arm64 support.
+
+Large data are not bundled:
+
+- OrthoDB or other protein FASTA databases.
+- RNA-seq FASTQ/BAM datasets.
+- masked genome assemblies and references.
+- BUSCO/compleasm lineage datasets.
+- project-specific annotation resources.
+
+Pass ordinary BRAKER paths when files are visible to the selected backend. If a
+directory is outside the current working tree, mount it explicitly, for example:
+
+```sh
+TAFFISH_DOCKER_RUN_ARGS="-v /data/project:/data/project:rw" \
+  TAFFISH_CONTAINER_BACKEND=docker \
+  taf-braker3 -- \
+    --genome=/data/project/genome.softmasked.fa \
+    --bam=/data/project/rnaseq.bam \
+    --prot_seq=/data/project/orthodb.fa \
+    --species=my_species \
+    --workingdir=/data/project/braker-etp \
+    --threads=16
+```
+
+Use `TAFFISH_PODMAN_RUN_ARGS` for Podman and `TAFFISH_APPTAINER_RUN_ARGS` for
+Apptainer.
+
+## Boundaries
+
+This is a legacy BRAKER3 tool app. It deliberately does not wrap BRAKER4's
+Snakemake workflow, because that would create nested workflow/container
+semantics that do not match a normal TAFFISH tool app.
+
+If TAFFISH later provides a native eukaryotic genome annotation flow, that flow
+should call explicitly versioned TAFFISH tools and document its own input/output
+contract rather than pretending to be official BRAKER4.
+
+## Troubleshooting
+
+- If BRAKER cannot write AUGUSTUS config or species data, use a writable
+  working directory and follow upstream guidance for `AUGUSTUS_CONFIG_PATH`.
+- If input files are not visible, mount the host directory into Docker/Podman or
+  Apptainer and pass the mounted path.
+- If a production run needs online SRA, OrthoDB, BUSCO, or other downloads, do
+  that explicitly outside smoke tests and record the database versions used.
+- If you need current upstream workflow behavior, evaluate BRAKER4 directly
+  rather than using this legacy `braker.pl` wrapper.
+
+## Testing
+
+The smoke test covers:
+
+- `braker.pl` version binding to `3.0.8`.
+- upstream help markers for core BRAKER options.
+- key helper commands and runtime dependencies.
+- a tiny offline `cdbfasta`/`cdbyank` FASTA indexing path.
+
+It does not run a full genome annotation and does not download production
+databases. Full scientific validation should be done with representative
+project data and appropriate external resources.
+
+## License and Citation
+
+TAFFISH app packaging: Apache-2.0.
+
+Upstream licensing is layered:
+
+- BRAKER scripts: Artistic License.
+- GeneMark-ETP: Creative Commons Attribution NonCommercial ShareAlike 4.0.
+- GeneMark commercial use requires a separate license from the GeneMark authors.
+- bundled third-party tools keep their own license terms.
+
+BRAKER writes run-specific citation guidance to `what-to-cite.txt`. Relevant
+upstream citations include BRAKER3, GeneMark-ETP, AUGUSTUS, TSEBRA, ProtHint,
+and the tools actually used by a specific run.
+
+Useful upstream links:
+
+- BRAKER: <https://github.com/Gaius-Augustus/BRAKER>
+- BRAKER v3.0.8 release: <https://github.com/Gaius-Augustus/BRAKER/releases/tag/v3.0.8>
+- BRAKER4: <https://github.com/Gaius-Augustus/BRAKER4>

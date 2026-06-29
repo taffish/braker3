@@ -1,0 +1,48 @@
+[package]
+name = "braker3"
+kind = "tool"
+version = "3.0.8"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[meta]
+domain = "bio"
+categories = ["genomics", "gene-prediction", "genome-annotation", "eukaryotic-annotation"]
+keywords = ["BRAKER3", "braker.pl", "GeneMark-ETP", "AUGUSTUS", "TSEBRA", "ProtHint", "RNA-seq", "protein evidence", "eukaryotic genome annotation"]
+description = "Legacy BRAKER3 braker.pl runtime for automated eukaryotic gene prediction with RNA-seq and protein evidence. Upstream marks BRAKER as deprecated and recommends BRAKER4 for new workflows."
+
+[repository]
+url = "https://github.com/taffish/braker3"
+
+[command]
+name = "taf-braker3"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/braker3:3.0.8-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64"
+
+[upstream]
+name = "BRAKER"
+type = "github"
+repo = "Gaius-Augustus/BRAKER"
+homepage = "https://github.com/Gaius-Augustus/BRAKER"
+release_url = "https://github.com/Gaius-Augustus/BRAKER/releases/tag/v3.0.8"
+downloads = "https://github.com/Gaius-Augustus/BRAKER/archive/refs/tags/v3.0.8.tar.gz; docker://teambraker/braker3:v3.0.8@sha256:9cc53f0990f87c026c17a09893a3e8fb076f67504ac659ee8c5708318f451660"
+version = "3.0.8"
+license = "BRAKER scripts: Artistic License; GeneMark-ETP: CC BY-NC-SA 4.0; bundled third-party tools keep their own licenses; GeneMark commercial use requires a separate license"
+citation = "Gabriel et al. 2024, BRAKER3; Bruna et al. 2024, GeneMark-ETP; Stanke et al. 2006/2008, AUGUSTUS"
+doi = "10.1101/gr.278090.123; 10.1101/gr.278373.123; 10.1093/bioinformatics/btn013"
+watch = "tags"
+strip_prefix = "v"
+
+[smoke]
+backend = "docker"
+timeout = 300
+exist = ["braker.pl", "augustus", "etraining", "prothint.py", "gmetp.pl", "tsebra.py", "samtools", "bamtools", "diamond", "hisat2", "stringtie", "gffread", "cdbfasta", "cdbyank", "perl", "python3", "bash"]
+test = ["braker.pl --version 2>&1 | grep -Fx 'braker.pl version 3.0.8' >/dev/null", "(braker.pl --help 2>&1 || true) | grep -F 'Pipeline for predicting genes with GeneMark-EX and AUGUSTUS' >/dev/null && (braker.pl --help 2>&1 || true) | grep -F -- '--genome=genome.fa' >/dev/null && (braker.pl --help 2>&1 || true) | grep -F -- '--prot_seq=prot.fa' >/dev/null", "prothint.py --version 2>&1 | grep -F 'prothint.py 2.6.0' >/dev/null && augustus --version 2>&1 | grep -F 'AUGUSTUS' >/dev/null && (tsebra.py --help 2>&1 || true) | grep -F 'usage' >/dev/null", "samtools --version 2>&1 | grep -F 'samtools' >/dev/null && bamtools --version 2>&1 | grep -F 'bamtools' >/dev/null && diamond version 2>&1 | grep -F 'diamond version 2.0.15' >/dev/null && hisat2 --version 2>&1 | grep -F 'hisat2-align-s version 2.2.1' >/dev/null && stringtie --version 2>&1 | grep -Fx '2.2.1' >/dev/null && gffread --version 2>&1 | grep -Fx '0.12.7' >/dev/null", "set -e; tmp=/tmp/taf-braker3-cdb-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; printf '>ctg1\\nATGAAATAG\\n' > \"$tmp/tiny.fa\"; cdbfasta \"$tmp/tiny.fa\" >/dev/null; cdbyank \"$tmp/tiny.fa.cidx\" -a ctg1 > \"$tmp/out.fa\"; grep -F '>ctg1' \"$tmp/out.fa\" >/dev/null; grep -F 'ATGAAATAG' \"$tmp/out.fa\" >/dev/null; rm -rf \"$tmp\""]
