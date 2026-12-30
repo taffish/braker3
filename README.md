@@ -8,6 +8,16 @@ BRAKER3 is a legacy pipeline that predicts eukaryotic genes using RNA-seq and pr
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**BRAKER3 3.0.8** provides the legacy `braker.pl` entry point on Linux amd64. Select a program by name after the launcher.
+
+- **Gene prediction and model selection** include `augustus`, `etraining`, `gmetp.pl`, `prothint.py` and `tsebra.py`.
+- **Alignment and transcript tools** include `diamond`, `hisat2`, `stringtie`, `samtools`, `bamtools` and `gffread`.
+- **Sequence indexing and retrieval** use `cdbfasta` and `cdbyank`.
+
+Upstream has deprecated this generation. BRAKER4, production protein databases and BUSCO lineages are separate. Commercial use of GeneMark requires separate terms.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
