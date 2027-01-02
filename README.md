@@ -8,7 +8,7 @@ BRAKER is developed by the [BRAKER project](https://github.com/Gaius-Augustus/BR
 
 **TAFFISH Tool** · `braker3` · `3.0.8-r1`
 
-📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/braker3/3.0.8-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/braker3/3.0.8-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/braker3) and [GHCR](https://github.com/taffish/braker3/pkgs/container/braker3).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
