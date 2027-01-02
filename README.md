@@ -2,9 +2,14 @@
 
 BRAKER3 is a legacy pipeline that predicts eukaryotic genes using RNA-seq and protein evidence.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+BRAKER is developed by the [BRAKER project](https://github.com/Gaius-Augustus/BRAKER). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `braker3` · `3.0.8-r1` · [Upstream](https://github.com/Gaius-Augustus/BRAKER) · [TAFFISH Hub](https://taffish.github.io/en/apps/braker3/3.0.8-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `braker3` · `3.0.8-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/braker3/3.0.8-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/braker3) and [GHCR](https://github.com/taffish/braker3/pkgs/container/braker3).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
